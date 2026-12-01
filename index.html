@@ -1,0 +1,194 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roast My Budget</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0B1F44;--blue:#1E5BB8;--sky:#EEF3FB;--line:#DCE4F2;--yellow:#FFC93C;--green:#1B9E4B;--red:#D7263D;--amber:#F2A900;--muted:#6B7A99}
+html,body{height:100%;background:#071634;font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;color:var(--navy);overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:#F4F7FC;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+/* top bar */
+.top{height:96px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;display:flex;align-items:center;gap:28px;padding:0 36px;flex:none}
+.logo{font-size:40px;font-weight:900;letter-spacing:-1px;white-space:nowrap}
+.tabs{display:flex;gap:10px}
+.tab{font-size:24px;font-weight:bold;padding:12px 24px;border-radius:40px;border:0;background:rgba(255,255,255,.14);color:#fff}
+.tab.on{background:var(--yellow);color:var(--navy)}
+.actions{margin-left:auto;display:flex;gap:10px}
+.act{font-size:21px;font-weight:bold;padding:12px 20px;border-radius:14px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff}
+.act.primary{background:#fff;color:var(--blue);border-color:#fff}
+/* body */
+.main{flex:1;display:flex;gap:28px;padding:24px 36px 28px;min-height:0}
+.left{flex:1;display:flex;flex-direction:column;min-width:0}
+.right{flex:0 0 560px;display:flex;flex-direction:column;gap:18px}
+.income{display:flex;align-items:center;gap:20px;background:#fff;border-radius:20px;padding:10px 24px;box-shadow:0 6px 18px rgba(11,31,68,.08);margin-bottom:10px}
+.income .lbl{font-size:28px;font-weight:900}
+.income .note{font-size:19px;color:var(--muted);flex:1}
+.money{display:flex;align-items:center;gap:6px;font-size:30px;font-weight:900;color:var(--blue)}
+.money input{width:150px;font-size:32px;font-weight:900;color:inherit;border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-align:right;font-family:inherit;font-variant-numeric:tabular-nums}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:2px 4px 6px 2px}
+.row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:5px 16px;box-shadow:0 4px 12px rgba(11,31,68,.06);border:3px solid transparent;transition:border-color .3s,background .3s}
+.row.hot{border-color:var(--red);background:#FFF4F5}
+.row.hot .hand::before{content:"🔥 "}
+.hand{flex:none;font-size:21px;font-weight:bold;min-width:84px;padding:5px 10px;border-radius:12px;border:2px solid var(--line);background:var(--sky)}
+.nmw{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm{width:100%;font-size:24px;font-weight:bold;border:0;background:transparent;font-family:inherit;color:var(--navy);text-overflow:ellipsis}
+.cat{flex:none;font-size:16px;font-weight:bold;padding:6px 12px;border-radius:20px;border:0;text-transform:uppercase;letter-spacing:.5px}
+.cat.tetap{background:#E4ECFA;color:var(--blue)}.cat.berubah{background:#FFF1D1;color:#946500}.cat.pilihan{background:#FCE4E7;color:#B01D31}
+.orig{flex:none;width:90px;text-align:right;font-size:21px;color:var(--muted);text-decoration:line-through;font-variant-numeric:tabular-nums}
+.orig.same{display:none}
+.step{flex:none;width:42px;height:42px;border-radius:12px;border:0;background:var(--sky);font-size:28px;font-weight:900;color:var(--blue)}
+.amt{flex:none;display:flex;align-items:center;gap:4px;font-size:22px;font-weight:bold}
+.amt input{width:110px;font-size:26px;font-weight:900;border:2px solid var(--line);border-radius:12px;padding:3px 8px;text-align:right;font-family:inherit;color:var(--navy);font-variant-numeric:tabular-nums}
+.amt.cut input{color:var(--green);border-color:var(--green)}
+.how{font-size:17px;color:var(--green);font-weight:bold;padding-left:2px}
+.add{margin-top:8px;align-self:flex-start;font-size:21px;font-weight:bold;padding:10px 18px;border-radius:12px;border:2px dashed var(--blue);background:transparent;color:var(--blue)}
+/* right */
+.card{background:#fff;border-radius:22px;padding:22px 26px;box-shadow:0 8px 24px rgba(11,31,68,.08)}
+.sumrow{display:flex;justify-content:space-between;font-size:24px;padding:4px 0;font-variant-numeric:tabular-nums}
+.sumrow b{font-size:26px}
+.bal{border-top:3px solid var(--line);margin-top:10px;padding-top:12px;text-align:center}
+.bal .t{font-size:24px;font-weight:bold;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.bal .v{font-size:96px;font-weight:900;line-height:1.05;letter-spacing:-2px;font-variant-numeric:tabular-nums;transition:color .3s}
+.bal .p{font-size:24px;color:var(--muted)}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.delta{text-align:center;font-size:30px;font-weight:900;color:var(--green);min-height:40px}
+.goal .gt{display:flex;justify-content:space-between;font-size:21px;font-weight:bold;margin-bottom:8px}
+.track{position:relative;height:26px;border-radius:13px;background:var(--sky);overflow:hidden}
+.fill{height:100%;width:0;border-radius:13px;background:var(--green);transition:width .5s,background .3s}
+.rule .rt{font-size:22px;font-weight:900;margin-bottom:12px}
+.rb{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:19px}
+.rb .n{flex:0 0 170px;font-weight:bold}
+.rb .bar{flex:1;position:relative;height:22px;border-radius:11px;background:var(--sky)}
+.rb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:11px;transition:width .5s,background .3s}
+.rb .bar s{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--navy)}
+.rb .v{flex:0 0 120px;text-align:right;font-weight:bold;font-variant-numeric:tabular-nums}
+.hint{font-size:16px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="stage">
+  <div class="top">
+    <div class="logo">🔥 Roast My Budget</div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="aina">Bajet Aina</button>
+      <button class="tab" data-t="v1">Volunteer 1</button>
+      <button class="tab" data-t="v2">Volunteer 2</button>
+    </div>
+    <div class="actions" id="actions"></div>
+  </div>
+  <div class="main">
+    <div class="left">
+      <div class="income"><span class="lbl">💰 Duit masuk</span><span class="note" id="note"></span>
+        <span class="money">RM<input id="income" type="number" min="0" step="10" aria-label="Duit masuk"></span></div>
+      <div class="list" id="list"></div>
+      <button class="add" id="add">+ Tambah item</button>
+    </div>
+    <div class="right">
+      <div class="card">
+        <div class="sumrow"><span>Duit masuk</span><b id="sIn"></b></div>
+        <div class="sumrow"><span>Duit keluar</span><b id="sOut"></b></div>
+        <div class="bal"><div class="t">Baki / simpanan</div><div class="v" id="bal"></div><div class="p" id="pct"></div></div>
+      </div>
+      <div class="delta" id="delta"></div>
+      <div class="card goal"><div class="gt"><span>Sasaran simpan 10%</span><span id="goalTxt"></span></div>
+        <div class="track"><div class="fill" id="goal"></div></div></div>
+      <div class="card rule"><div class="rt">Semakan bajet AKPK 50 : 40 : 10</div>
+        <div class="rb"><span class="n">Tetap (≤40%)</span><span class="bar"><i id="b1"></i><s style="left:40%"></s></span><span class="v" id="v1"></span></div>
+        <div class="rb"><span class="n">Berubah + pilihan (≤50%)</span><span class="bar"><i id="b2"></i><s style="left:50%"></s></span><span class="v" id="v2"></span></div>
+        <div class="rb"><span class="n">Simpanan (≥10%)</span><span class="bar"><i id="b3"></i><s style="left:10%"></s></span><span class="v" id="v3"></span></div>
+      </div>
+      <div class="hint">Klik kategori untuk tukar · Shift + klik −/+ = RM50 · F = skrin penuh</div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA={"aina": {"income": 1200, "note": "PTPTN RM800 + mak ayah RM300 + part-time RM100", "items": [{"name": "Sewa bilik", "amt": 300, "orig": 300, "fix": 300, "how": "Sama", "cat": "tetap", "hands": 0}, {"name": "Makan (± RM 15 sehari)", "amt": 450, "orig": 450, "fix": 400, "how": "Masak sendiri / makan kafe kolej", "cat": "berubah", "hands": 0}, {"name": "Grab", "amt": 120, "orig": 120, "fix": 40, "how": "Naik bas UKM", "cat": "berubah", "hands": 0}, {"name": "Phone & data", "amt": 50, "orig": 50, "fix": 50, "how": "Sama", "cat": "tetap", "hands": 0}, {"name": "Subscription (Netflix, Spotify, iCloud)", "amt": 60, "orig": 60, "fix": 20, "how": "Share family plan / pilih satu je", "cat": "pilihan", "hands": 0}, {"name": "Bayar ansuran Shopee PayLater (kasut + earbuds)", "amt": 150, "orig": 150, "fix": 150, "how": "Habiskan bayar, jangan tambah baru", "cat": "tetap", "hands": 0}, {"name": "Kopi / boba", "amt": 100, "orig": 100, "fix": 40, "how": "Seminggu sekali je", "cat": "pilihan", "hands": 0}, {"name": "Lepak & wayang", "amt": 70, "orig": 70, "fix": 50, "how": "Cari yang murah", "cat": "pilihan", "hands": 0}]}, "template": [["Sewa", "tetap"], ["Makan", "berubah"], ["Transport", "berubah"], ["Phone & data", "tetap"], ["Subscription", "pilihan"], ["Shopping / PayLater", "pilihan"], ["Kopi / boba", "pilihan"], ["Lain-lain", "pilihan"]]};
+const CATS=['tetap','berubah','pilihan'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const tpl=()=>({income:0,note:'Isi duit masuk sebulan, kemudian setiap perbelanjaan. Tekan 📌 untuk kunci bajet asal.',
+  items:DATA.template.map(([name,cat])=>({name,amt:0,orig:0,cat,hands:0})),locked:false});
+const state={aina:{...clone(DATA.aina),locked:true},v1:tpl(),v2:tpl()};
+let cur='aina';
+const $=id=>document.getElementById(id);
+const rm=n=>(n<0?'−':'')+'RM'+Math.abs(Math.round(n)).toLocaleString('en-MY');
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+
+function actions(){
+  const a=$('actions');
+  a.innerHTML=cur==='aina'
+    ?'<button class="act primary" id="fix">✨ Tunjuk versi AKPK</button><button class="act" id="reset">↺ Reset</button>'
+    :'<button class="act primary" id="lock">📌 Kunci bajet asal</button><button class="act" id="reset">↺ Kosongkan</button>';
+  $('reset').onclick=()=>{state[cur]=cur==='aina'?{...clone(DATA.aina),locked:true}:tpl();render()};
+  if(cur==='aina')$('fix').onclick=showFix;
+  else $('lock').onclick=()=>{const s=state[cur];s.items.forEach(i=>i.orig=i.amt);s.locked=true;render()};
+}
+function render(){
+  const s=state[cur];
+  $('note').textContent=s.note||'';
+  $('income').value=s.income;
+  const maxH=[...s.items].map(i=>i.hands).sort((a,b)=>b-a);
+  const hotMin=Math.max(1,maxH[2]||0);
+  $('list').innerHTML='';
+  s.items.forEach((it,i)=>{
+    const r=document.createElement('div');
+    r.className='row'+(cur==='aina'&&it.hands>=hotMin&&it.hands>0?' hot':'');
+    const changed=s.locked&&it.amt!==it.orig;
+    r.innerHTML=(cur==='aina'?`<button class="hand" title="Kira tangan">👋 ${it.hands}</button>`:'')+
+      `<span class="nmw"><input class="nm" value="${it.name.replace(/"/g,'&quot;')}" aria-label="Nama item"></span>`+
+      `<button class="cat ${it.cat}">${it.cat}</button>`+
+      `<span class="orig${changed?'':' same'}">${rm(it.orig)}</span>`+
+      `<button class="step" data-d="-1" aria-label="Kurang">−</button>`+
+      `<span class="amt${changed&&it.amt<it.orig?' cut':''}">RM<input type="number" min="0" step="10" value="${it.amt}" aria-label="Jumlah"></span>`+
+      `<button class="step" data-d="1" aria-label="Tambah">+</button>`;
+    const h=r.querySelector('.hand');
+    if(h)h.onclick=e=>{it.hands+=e.shiftKey?5:1;render()};
+    r.querySelector('.nm').oninput=e=>{it.name=e.target.value};
+    r.querySelector('.cat').onclick=()=>{it.cat=CATS[(CATS.indexOf(it.cat)+1)%3];render()};
+    r.querySelectorAll('.step').forEach(b=>b.onclick=e=>{it.amt=Math.max(0,it.amt+(+b.dataset.d)*(e.shiftKey?50:10));if(!s.locked)it.orig=it.amt;render()});
+    r.querySelector('.amt input').oninput=e=>{it.amt=Math.max(0,+e.target.value||0);if(!s.locked)it.orig=it.amt;totals()};
+    r.querySelector('.amt input').onchange=()=>paint(r,it,s);
+    $('list').appendChild(r);
+  });
+  totals();
+}
+function paint(r,it,s){
+  const changed=s.locked&&it.amt!==it.orig, o=r.querySelector('.orig');
+  o.textContent=rm(it.orig);o.classList.toggle('same',!changed);
+  r.querySelector('.amt').classList.toggle('cut',changed&&it.amt<it.orig);
+}
+function totals(){
+  const s=state[cur],inc=s.income||0;
+  const out=s.items.reduce((a,i)=>a+i.amt,0), orig=s.items.reduce((a,i)=>a+i.orig,0);
+  const bal=inc-out, base=inc-orig;
+  $('sIn').textContent=rm(inc);$('sOut').textContent=rm(out);
+  $('bal').textContent=(bal>0?'+':'')+rm(bal);$('bal').className='v '+(bal<0?'neg':'pos');
+  $('pct').textContent=inc?`${(bal/inc*100).toFixed(1)}% daripada duit masuk`:'Isi duit masuk dahulu';
+  const d=bal-base;
+  $('delta').textContent=s.locked&&d>0?`🎉 Simpanan naik +${rm(d)}`:s.locked&&d<0?`Simpanan turun ${rm(d)}`:'';
+  $('delta').style.color=d<0?'var(--red)':'var(--green)';
+  const target=inc*0.10, g=target?Math.max(0,Math.min(1,bal/target)):0;
+  $('goal').style.width=g*100+'%';$('goal').style.background=g>=1?'var(--green)':'var(--amber)';
+  $('goalTxt').textContent=inc?`${bal>=target?'✅ ':''}${rm(Math.max(bal,0))} / ${rm(target)}`:'';
+  const sum=c=>s.items.filter(i=>i.cat===c).reduce((a,i)=>a+i.amt,0);
+  const p1=inc?sum('tetap')/inc*100:0, p2=inc?(sum('berubah')+sum('pilihan'))/inc*100:0, p3=inc?bal/inc*100:0;
+  const set=(b,v,p,ok)=>{$(b).style.width=Math.max(0,Math.min(100,p))+'%';$(b).style.background=ok?'var(--green)':'var(--red)';$(v).textContent=p.toFixed(0)+'%'};
+  set('b1','v1',p1,p1<=40);set('b2','v2',p2,p2<=50);set('b3','v3',p3,p3>=10);
+}
+function showFix(){
+  const s=state.aina, from=s.items.map(i=>i.amt), to=s.items.map(i=>i.fix), t0=performance.now();
+  const stepf=t=>{const k=Math.min(1,(t-t0)/1200), e=1-Math.pow(1-k,3);
+    s.items.forEach((it,i)=>it.amt=Math.round(from[i]+(to[i]-from[i])*e));
+    if(k<1){totals();requestAnimationFrame(stepf)}else{render();
+      document.querySelectorAll('.row').forEach((r,i)=>{if(s.items[i].fix<s.items[i].orig){const h=document.createElement('span');h.className='how';h.textContent=s.items[i].how;r.querySelector('.nmw').appendChild(h)}})}};
+  requestAnimationFrame(stepf);
+}
+$('income').oninput=e=>{state[cur].income=Math.max(0,+e.target.value||0);totals()};
+$('add').onclick=()=>{const s=state[cur];s.items.push({name:'Item baru',amt:0,orig:0,cat:'pilihan',hands:0});render();
+  const l=$('list');l.scrollTop=l.scrollHeight;const n=l.querySelectorAll('.nm');n[n.length-1].select()};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));actions();render()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
+actions();render();
+</script></body></html>
